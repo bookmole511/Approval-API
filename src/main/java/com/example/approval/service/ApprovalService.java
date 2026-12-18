@@ -35,6 +35,10 @@ public class ApprovalService {
                 .build();
 
         approvalMapper.insert(approval);
+        List<String> approvers = approval.getApprovers();
+        for (int i = 0; i < approvers.size(); i++) {
+            approvalMapper.insertApprover(approval.getId(), i + 1, approvers.get(i));
+        }
         return approval;
     }
 

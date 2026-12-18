@@ -9,6 +9,9 @@ import java.util.List;
 @Mapper
 public interface ApprovalMapper {
     void insert(Approval approval);
+    void insertApprover(@Param("approvalId") String approvalId,
+                        @Param("stepOrder") int stepOrder,
+                        @Param("approverId") String approverId);
     Approval findById(@Param("id") String id);
     List<Approval> findAll(@Param("status") String status,
                            @Param("type") String type,

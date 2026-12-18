@@ -15,6 +15,7 @@
         <result property="comment" column="comment"/>
         <result property="createdAt" column="created_at"/>
         <result property="updatedAt" column="updated_at"/>
+        <collection property="approvers" ofType="string" column="id" select="findApproverIds"/>
     </resultMap>
 
     <insert id="insert" parameterType="com.example.approval.entity.Approval">
@@ -26,6 +27,18 @@
             #{requesterId}, #{currentApprover}, #{createdAt}, #{updatedAt}
         )
     </insert>
+
+    <insert id="insertApprover">
+        INSERT INTO approval_approver (approval_id, step_order, approver_id)
+        VALUES (#{approvalId}, #{stepOrder}, #{approverId})
+    </insert>
+
+    <select id="findApproverIds" resultType="string">
+        SELECT approver_id
+        FROM approval_approver
+        WHERE approval_id = #{id}
+        ORDER BY step_order
+    </select>
 
     <select id="findById" resultMap="ApprovalResultMap">
         SELECT * FROM approval WHERE id = #{id}

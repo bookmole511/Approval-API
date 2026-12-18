@@ -11,3 +11,12 @@ CREATE TABLE IF NOT EXISTS approval (
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS approval_approver (
+    approval_id VARCHAR(36) NOT NULL,
+    step_order INT NOT NULL,
+    approver_id VARCHAR(36) NOT NULL,
+    PRIMARY KEY (approval_id, step_order),
+    CONSTRAINT fk_approval_approver_approval
+        FOREIGN KEY (approval_id) REFERENCES approval (id)
+);

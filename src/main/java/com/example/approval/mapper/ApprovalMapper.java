@@ -1,0 +1,24 @@
+package com.example.approval.mapper;
+
+import com.example.approval.entity.Approval;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+@Mapper
+public interface ApprovalMapper {
+    void insert(Approval approval);
+    Approval findById(@Param("id") String id);
+    List<Approval> findAll(@Param("status") String status,
+                           @Param("type") String type,
+                           @Param("requesterId") String requesterId,
+                           @Param("userId") String userId,
+                           @Param("offset") int offset,
+                           @Param("limit") int limit);
+    int countAll(@Param("status") String status,
+                 @Param("type") String type,
+                 @Param("requesterId") String requesterId,
+                 @Param("userId") String userId);
+    void updateStatus(Approval approval);
+}

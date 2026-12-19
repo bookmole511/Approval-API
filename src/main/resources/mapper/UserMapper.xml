@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.approval.mapper.UserMapper">
+
+    <select id="findByLoginId" resultType="com.example.approval.entity.AppUser">
+        SELECT id,
+               login_id AS loginId,
+               password_hash AS passwordHash,
+               name,
+               status,
+               created_at AS createdAt
+        FROM app_user
+        WHERE login_id = #{loginId}
+    </select>
+
+    <select id="findById" resultType="com.example.approval.entity.AppUser">
+        SELECT id,
+               login_id AS loginId,
+               password_hash AS passwordHash,
+               name,
+               status,
+               created_at AS createdAt
+        FROM app_user
+        WHERE id = #{id}
+    </select>
+
+    <select id="countActiveByIds" resultType="int">
+        SELECT COUNT(*)
+        FROM app_user
+        WHERE status = 'ACTIVE'
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+</mapper>

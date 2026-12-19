@@ -1,0 +1,18 @@
+INSERT INTO app_user (id, login_id, password_hash, name, status, created_at) VALUES
+('requester-001', 'requester-001', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '요청자', 'ACTIVE', CURRENT_TIMESTAMP),
+('kim', 'kim', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '김승인', 'ACTIVE', CURRENT_TIMESTAMP),
+('lee', 'lee', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '이승인', 'ACTIVE', CURRENT_TIMESTAMP),
+('outsider', 'outsider', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '외부사용자', 'ACTIVE', CURRENT_TIMESTAMP),
+('requester-create', 'requester-create', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '생성요청자', 'ACTIVE', CURRENT_TIMESTAMP),
+('kim-create', 'kim-create', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '생성1차', 'ACTIVE', CURRENT_TIMESTAMP),
+('lee-create', 'lee-create', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '생성2차', 'ACTIVE', CURRENT_TIMESTAMP),
+('requester-advance', 'requester-advance', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '진행요청자', 'ACTIVE', CURRENT_TIMESTAMP),
+('kim-advance', 'kim-advance', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '진행1차', 'ACTIVE', CURRENT_TIMESTAMP),
+('lee-advance', 'lee-advance', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '진행2차', 'ACTIVE', CURRENT_TIMESTAMP),
+('requester-deny', 'requester-deny', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '권한요청자', 'ACTIVE', CURRENT_TIMESTAMP),
+('kim-deny', 'kim-deny', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '권한승인자', 'ACTIVE', CURRENT_TIMESTAMP),
+('outsider-deny', 'outsider-deny', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '권한외부', 'ACTIVE', CURRENT_TIMESTAMP),
+('requester-filter', 'requester-filter', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '필터요청자', 'ACTIVE', CURRENT_TIMESTAMP),
+('kim-filter', 'kim-filter', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '필터승인자', 'ACTIVE', CURRENT_TIMESTAMP),
+('requester-valid', 'requester-valid', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '검증요청자', 'ACTIVE', CURRENT_TIMESTAMP),
+('kim-valid', 'kim-valid', '$2a$10$zoArq8uE2BoPTWl2oqpITuDkRV90Ffv128rJ6CIZfKwPifRaRs.o.', '검증승인자', 'ACTIVE', CURRENT_TIMESTAMP);

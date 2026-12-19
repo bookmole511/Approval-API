@@ -2,6 +2,7 @@ package com.example.approval.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
@@ -17,11 +18,13 @@ public class CreateApprovalRequest {
     private String description;
 
     @NotBlank
+    @Size(max = 50)
     private String type;
 
+    @PositiveOrZero
     private Long amount;
 
     @NotEmpty
     @Size(min = 1, max = 5)
-    private List<String> approvers;
+    private List<@NotBlank @Size(max = 36) String> approvers;
 }

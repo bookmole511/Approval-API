@@ -1,118 +1,100 @@
 package com.example.approval.controller;
 
+import com.example.approval.auth.JwtAuthFilter;
 import com.example.approval.dto.ApiResponse;
 import com.example.approval.dto.CreateApprovalRequest;
+import com.example.approval.dto.Pagination;
 import com.example.approval.dto.UpdateStatusRequest;
 import com.example.approval.entity.Approval;
+import com.example.approval.entity.ApprovalHistory;
 import com.example.approval.service.ApprovalService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/approvals")
 @RequiredArgsConstructor
+@Validated
 public class ApprovalController {
 
     private final ApprovalService approvalService;
 
-    // 데모용: 실제로는 JWT Filter에서 추출
-    private String getCurrentUserId(String authHeader) {
-        return "demo-user-001";
-    }
-
     @PostMapping
     public ResponseEntity<ApiResponse<Approval>> create(
             @Valid @RequestBody CreateApprovalRequest request,
-            @RequestHeader(value = "Authorization", required = false) String auth) {
+            HttpServletRequest httpRequest) {
 
-        String userId = getCurrentUserId(auth);
-        Approval created = approvalService.create(request, userId);
+        Approval created = approvalService.create(request, currentUserId(httpRequest));
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(created, "승인 요청이 생성되었습니다."));
     }
 
     @GetMapping
-    public ResponseEntity<Map<String, Object>> list(
+    public ResponseEntity<ApiResponse<List<Approval>>> list(
             @RequestParam(required = false) String status,
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String requesterId,
-            @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int limit,
-            @RequestHeader(value = "Authorization", required = false) String auth) {
+            @RequestParam(defaultValue = "1") @Min(1) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int limit,
+            HttpServletRequest httpRequest) {
 
-        String userId = getCurrentUserId(auth);
+        String userId = currentUserId(httpRequest);
         List<Approval> data = approvalService.findAll(status, type, requesterId, userId, page, limit);
         int total = approvalService.countAll(status, type, requesterId, userId);
-
-        Map<String, Object> body = new HashMap<>();
-        body.put("success", true);
-        body.put("data", data);
-        body.put("pagination", Map.of(
-                "page", page,
-                "limit", limit,
-                "total", total,
-                "totalPages", (int) Math.ceil((double) total / limit)
-        ));
-        return ResponseEntity.ok(body);
+        Pagination pagination = Pagination.builder()
+                .page(page)
+                .limit(limit)
+                .total(total)
+                .totalPages((int) Math.ceil((double) total / limit))
+                .build();
+        return ResponseEntity.ok(ApiResponse.success(data, null, pagination));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<Approval>> getById(@PathVariable String id) {
-        Approval approval = approvalService.findById(id);
-        if (approval == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("NOT_FOUND", "승인 요청을 찾을 수 없습니다."));
-        }
+    public ResponseEntity<ApiResponse<Approval>> getById(
+            @PathVariable String id,
+            HttpServletRequest httpRequest) {
+        Approval approval = approvalService.findVisible(id, currentUserId(httpRequest));
         return ResponseEntity.ok(ApiResponse.success(approval, null));
+    }
+
+    @GetMapping("/{id}/history")
+    public ResponseEntity<ApiResponse<List<ApprovalHistory>>> history(
+            @PathVariable String id,
+            HttpServletRequest httpRequest) {
+        List<ApprovalHistory> history = approvalService.findHistory(id, currentUserId(httpRequest));
+        return ResponseEntity.ok(ApiResponse.success(history, null));
     }
 
     @PatchMapping("/{id}/status")
     public ResponseEntity<ApiResponse<Approval>> updateStatus(
             @PathVariable String id,
             @Valid @RequestBody UpdateStatusRequest request,
-            @RequestHeader(value = "Authorization", required = false) String auth) {
+            HttpServletRequest httpRequest) {
 
-        try {
-            String userId = getCurrentUserId(auth);
-            Approval updated = approvalService.updateStatus(id, request, userId);
-            return ResponseEntity.ok(ApiResponse.success(updated, "승인 처리가 완료되었습니다."));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("NOT_FOUND", "승인 요청을 찾을 수 없습니다."));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(ApiResponse.error("CONFLICT", "이미 처리된 요청입니다."));
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("FORBIDDEN", "현재 승인 권한이 없습니다."));
-        }
+        Approval updated = approvalService.updateStatus(id, request, currentUserId(httpRequest));
+        return ResponseEntity.ok(ApiResponse.success(updated, "승인 처리가 완료되었습니다."));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> cancel(
             @PathVariable String id,
-            @RequestHeader(value = "Authorization", required = false) String auth) {
+            HttpServletRequest httpRequest) {
 
-        try {
-            String userId = getCurrentUserId(auth);
-            approvalService.cancel(id, userId);
-            return ResponseEntity.ok(ApiResponse.success(null, "승인 요청이 취소되었습니다."));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(ApiResponse.error("NOT_FOUND", "승인 요청을 찾을 수 없습니다."));
-        } catch (SecurityException e) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(ApiResponse.error("FORBIDDEN", "요청자만 취소할 수 있습니다."));
-        } catch (IllegalStateException e) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(ApiResponse.error("CONFLICT", "진행 중인 요청만 취소할 수 있습니다."));
-        }
+        approvalService.cancel(id, currentUserId(httpRequest));
+        return ResponseEntity.ok(ApiResponse.success(null, "승인 요청이 취소되었습니다."));
+    }
+
+    private String currentUserId(HttpServletRequest request) {
+        return (String) request.getAttribute(JwtAuthFilter.USER_ID_ATTRIBUTE);
     }
 }

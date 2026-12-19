@@ -1,6 +1,7 @@
 package com.example.approval.mapper;
 
 import com.example.approval.entity.Approval;
+import com.example.approval.entity.ApprovalHistory;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -13,6 +14,7 @@ public interface ApprovalMapper {
                         @Param("stepOrder") int stepOrder,
                         @Param("approverId") String approverId);
     Approval findById(@Param("id") String id);
+    Approval findByIdForUpdate(@Param("id") String id);
     List<Approval> findAll(@Param("status") String status,
                            @Param("type") String type,
                            @Param("requesterId") String requesterId,
@@ -23,5 +25,7 @@ public interface ApprovalMapper {
                  @Param("type") String type,
                  @Param("requesterId") String requesterId,
                  @Param("userId") String userId);
-    void updateStatus(Approval approval);
+    int updateStatus(Approval approval);
+    void insertHistory(ApprovalHistory history);
+    List<ApprovalHistory> findHistory(@Param("approvalId") String approvalId);
 }

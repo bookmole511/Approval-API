@@ -12,6 +12,7 @@ public class ApiResponse<T> {
     private T data;
     private String message;
     private ErrorDetail error;
+    private Pagination pagination;
 
     @Data
     @Builder
@@ -32,10 +33,23 @@ public class ApiResponse<T> {
         return ApiResponse.<T>builder().success(true).data(data).message(message).build();
     }
 
+    public static <T> ApiResponse<T> success(T data, String message, Pagination pagination) {
+        return ApiResponse.<T>builder()
+                .success(true)
+                .data(data)
+                .message(message)
+                .pagination(pagination)
+                .build();
+    }
+
     public static <T> ApiResponse<T> error(String code, String message) {
+        return error(code, message, null);
+    }
+
+    public static <T> ApiResponse<T> error(String code, String message, List<FieldError> details) {
         return ApiResponse.<T>builder()
                 .success(false)
-                .error(ErrorDetail.builder().code(code).message(message).build())
+                .error(ErrorDetail.builder().code(code).message(message).details(details).build())
                 .build();
     }
 }

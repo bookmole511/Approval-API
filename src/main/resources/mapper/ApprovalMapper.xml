@@ -18,6 +18,23 @@
         <collection property="approvers" ofType="string" column="id" select="findApproverIds"/>
     </resultMap>
 
+    <sql id="searchCondition">
+        <where>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="type != null and type != ''">AND type = #{type}</if>
+            <if test="requesterId != null and requesterId != ''">AND requester_id = #{requesterId}</if>
+            AND (
+                requester_id = #{userId}
+                OR EXISTS (
+                    SELECT 1
+                    FROM approval_approver aa
+                    WHERE aa.approval_id = approval.id
+                      AND aa.approver_id = #{userId}
+                )
+            )
+        </where>
+    </sql>
+
     <insert id="insert" parameterType="com.example.approval.entity.Approval">
         INSERT INTO approval (
             id, title, description, type, amount, status,
@@ -44,26 +61,20 @@
         SELECT * FROM approval WHERE id = #{id}
     </select>
 
+    <select id="findByIdForUpdate" resultMap="ApprovalResultMap">
+        SELECT * FROM approval WHERE id = #{id} FOR UPDATE
+    </select>
+
     <select id="findAll" resultMap="ApprovalResultMap">
         SELECT * FROM approval
-        <where>
-            <if test="status != null">AND status = #{status}</if>
-            <if test="type != null">AND type = #{type}</if>
-            <if test="requesterId != null">AND requester_id = #{requesterId}</if>
-            AND (requester_id = #{userId} OR current_approver = #{userId})
-        </where>
+        <include refid="searchCondition"/>
         ORDER BY created_at DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
     <select id="countAll" resultType="int">
         SELECT COUNT(*) FROM approval
-        <where>
-            <if test="status != null">AND status = #{status}</if>
-            <if test="type != null">AND type = #{type}</if>
-            <if test="requesterId != null">AND requester_id = #{requesterId}</if>
-            AND (requester_id = #{userId} OR current_approver = #{userId})
-        </where>
+        <include refid="searchCondition"/>
     </select>
 
     <update id="updateStatus" parameterType="com.example.approval.entity.Approval">
@@ -73,5 +84,23 @@
             current_approver = #{currentApprover},
             updated_at = #{updatedAt}
         WHERE id = #{id}
+          AND status = 'pending'
     </update>
+
+    <insert id="insertHistory" parameterType="com.example.approval.entity.ApprovalHistory">
+        INSERT INTO approval_history (id, approval_id, actor_id, action, comment, created_at)
+        VALUES (#{id}, #{approvalId}, #{actorId}, #{action}, #{comment}, #{createdAt})
+    </insert>
+
+    <select id="findHistory" resultType="com.example.approval.entity.ApprovalHistory">
+        SELECT id,
+               approval_id AS approvalId,
+               actor_id AS actorId,
+               action,
+               comment,
+               created_at AS createdAt
+        FROM approval_history
+        WHERE approval_id = #{approvalId}
+        ORDER BY created_at, id
+    </select>
 </mapper>

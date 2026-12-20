@@ -8,3 +8,5 @@ target/
 .toolchain/
 .run/
 TODO.md
+.cursor/
+.DS_Store

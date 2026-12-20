@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.example.approval.mapper.ApprovalMapper">
+<mapper namespace="io.github.bookmole511.approval.mapper.ApprovalMapper">
 
-    <resultMap id="ApprovalResultMap" type="com.example.approval.entity.Approval">
+    <resultMap id="ApprovalResultMap" type="io.github.bookmole511.approval.entity.Approval">
         <id property="id" column="id"/>
         <result property="title" column="title"/>
         <result property="description" column="description"/>
@@ -35,7 +35,7 @@
         </where>
     </sql>
 
-    <insert id="insert" parameterType="com.example.approval.entity.Approval">
+    <insert id="insert" parameterType="io.github.bookmole511.approval.entity.Approval">
         INSERT INTO approval (
             id, title, description, type, amount, status,
             requester_id, current_approver, created_at, updated_at
@@ -77,7 +77,7 @@
         <include refid="searchCondition"/>
     </select>
 
-    <update id="updateStatus" parameterType="com.example.approval.entity.Approval">
+    <update id="updateStatus" parameterType="io.github.bookmole511.approval.entity.Approval">
         UPDATE approval
         SET status = #{status},
             comment = #{comment},
@@ -87,12 +87,12 @@
           AND status = 'pending'
     </update>
 
-    <insert id="insertHistory" parameterType="com.example.approval.entity.ApprovalHistory">
+    <insert id="insertHistory" parameterType="io.github.bookmole511.approval.entity.ApprovalHistory">
         INSERT INTO approval_history (id, approval_id, actor_id, action, comment, created_at)
         VALUES (#{id}, #{approvalId}, #{actorId}, #{action}, #{comment}, #{createdAt})
     </insert>
 
-    <select id="findHistory" resultType="com.example.approval.entity.ApprovalHistory">
+    <select id="findHistory" resultType="io.github.bookmole511.approval.entity.ApprovalHistory">
         SELECT id,
                approval_id AS approvalId,
                actor_id AS actorId,

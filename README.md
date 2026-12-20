@@ -69,7 +69,7 @@ API 시나리오와 자동 검증:
 | PATCH | /api/v1/approvals/{id}/status | 승인/반려 처리 |
 | DELETE | /api/v1/approvals/{id} | 요청 취소 |
 
-## 실무 포인트
+## 설계 포인트
 - MyBatis Mapper XML 기반 쿼리
 - @Transactional 적용
 - 표준 ApiResponse 형식
